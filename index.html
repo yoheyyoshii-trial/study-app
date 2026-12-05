@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>小学校編入試験対策 自主学習ダッシュボード（v2：Apple Pencil・日別問題・全体計画統合版）</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    ruby rt { font-size: 0.55em; color: #475569; }
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--primary); }
+    .badge-stage {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, button {
+      font-family: inherit;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      padding: 10px 14px;
+      background: #fff;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    button.success { background: var(--success); color: #fff; border-color: var(--success); font-weight: 700; }
+    button.ghost { background: #f8fafc; color: var(--text); }
+    button:active { transform: scale(0.98); }
+
+    /* Top View Switcher: Dashboard vs Study */
+    .top-nav {
+      max-width: 1360px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nav-pill {
+      padding: 14px;
+      font-size: 19px;
+      font-weight: 800;
+      border-radius: 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    .nav-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(37,99,235,0.2);
+    }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      padding: 18px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      margin-bottom: 14px;
+    }
+
+    /* Dashboard Grid */
+    .dash-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .dash-grid-2 { grid-template-columns: 1fr; }
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .caution-box {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .roadmap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .roadmap-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .roadmap-item.current {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 700;
+    }
+    .calendar-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px) { .calendar-strip { grid-template-columns: repeat(4, 1fr); } }
+    .cal-day {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 13px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .cal-day.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 800; }
+    .cal-day.done { border-color: var(--success); background: var(--success-light); }
+    .cal-day.rest { background: #fefce8; border-style: dashed; }
+
+    /* Study Workspace */
+    .schedule-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      font-weight: 800;
+      font-size: 20px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .mode-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .mode-tab {
+      text-align: center;
+      font-weight: 700;
+      border-radius: 14px;
+      padding: 12px 8px;
+      background: #fff;
+      border: 2px solid var(--border);
+    }
+    .mode-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 960px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .question-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.6;
+      min-height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .answer-display-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+    .answer-slot {
+      min-width: 180px;
+      height: 60px;
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      background: #eff6ff;
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      color: var(--primary);
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .choice-btn { font-size: 20px; font-weight: 700; padding: 14px; border-radius: 14px; background: #f8fafc; }
+    .choice-btn.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* Apple Pencil Canvas Fix */
+    .pencil-workspace {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) { .pencil-workspace { grid-template-columns: 1fr; } }
+    .canvas-wrapper {
+      border: 2px solid #64748b;
+      border-radius: 14px;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    #memoCanvas {
+      display: block;
+      width: 100%;
+      height: 260px;
+      touch-action: none;
+      -ms-touch-action: none;
+      cursor: crosshair;
+      background: transparent;
+    }
+    .canvas-toolbar {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tool-btn { min-height: 40px; padding: 6px 10px; font-size: 14px; font-weight: 700; }
+    .tool-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .numpad-grid button { font-size: 22px; font-weight: 800; min-height: 50px; padding: 6px; }
+
+    /* AI Chat */
+    .ai-chat-log {
+      height: 320px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .msg { padding: 10px 14px; border-radius: 14px; max-width: 92%; line-height: 1.55; font-size: 17px; }
+    .msg.ai { background: #fff; border: 2px solid #bfdbfe; align-self: flex-start; }
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .quick-prompts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .feedback-toast {
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 19px;
+      display: none;
+    }
+    .feedback-toast.ok { display: block; background: var(--success-light); color: #065f46; border: 2px solid var(--success); }
+    .feedback-toast.ng { display: block; background: #fee2e2; color: #991b1b; border: 2px solid var(--danger); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 2px solid var(--border);
+    }
+    .rest-overlay {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fefce8;
+      border: 3px dashed #f59e0b;
+      border-radius: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>✏️ <ruby>編入試験<rt>へんにゅうしけん</rt></ruby> <ruby>自主学習<rt>じしゅがくしゅう</rt></ruby>システム</span>
+    <span class="badge-stage" id="stageBadge">第1期：基礎定着期</span>
+  </div>
+  <div class="header-controls">
+    <label for="dateSelect" style="font-weight:700;font-size:15px;"><ruby>学習日<rt>がくしゅうび</rt></ruby>：</label>
+    <select id="dateSelect"></select>
+    <div style="background:var(--accent-light);border:2px solid var(--accent);padding:8px 14px;border-radius:12px;font-weight:800;">
+      ⭐ <span id="starCount">0</span> pt
+    </div>
+    <button class="ghost" id="openShopBtn">🎁 ごほうび</button>
+    <button class="ghost" id="openAdminBtn">🔒 <ruby>保護者管理<rt>ほごしゃかんり</rt></ruby></button>
+  </div>
+</header>
+
+<!-- 上部メインナビ：ダッシュボード vs 学習画面 -->
+<div class="top-nav" id="topNavBar">
+  <button class="nav-pill active" id="navDashBtn">📊 学習ダッシュボード（計画・注意点・履歴）</button>
+  <button class="nav-pill" id="navStudyBtn">✏️ 今日の問題をとく（全画面集中モード）</button>
+</div>
+
+<div class="container">
+  <!-- ==================== 1. 学習ダッシュボード画面 ==================== -->
+  <div id="dashboardView">
+    <div class="dash-hero">
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--primary);" id="dashStageLabel">第1期：基礎定着・計算スピード強化期（12/04〜12/13）</div>
+        <h2 style="margin:4px 0 6px;font-size:24px;" id="dashTodayTitle">12/05（土）の学習ミッション：基礎15分 ＋ AI思考・塾用追加60分</h2>
+        <div style="font-size:15px;color:#334155;" id="dashTodayMeta">目標正答率：<b>90〜95%</b> ／ 試験本番まで残り <b id="daysLeftText">57</b> 日</div>
+      </div>
+      <button class="primary" id="startTodayStudyBtn" style="font-size:20px;padding:14px 24px;">▶ この日の問題をとく</button>
+    </div>
+
+    <!-- 実績サマリーKPI -->
+    <div class="kpi-row">
+      <div class="kpi-box">
+        <div style="font-size:14px;color:var(--muted);">これまでの解答数</div>
+        <div class="kpi-val" id="dashTotalSolved">0 問</div>
+      </div>
+      <div class="kpi-box">
+        <div style="font-size:14px;color:var(--muted);">通算正答率（目標90%）</div>
+        <div class="kpi-val" id="dashAccuracy">--%</div>
+      </div>
+      <div class="kpi-box">
+        <div style="font-size:14px;color:var(--muted);">まちがい直し残数</div>
+        <div class="kpi-val" id="dashRevengeCount" style="color:var(--danger);">0 問</div>
+      </div>
+      <div class="kpi-box">
+        <div style="font-size:14px;color:var(--muted);">学習完了した日数</div>
+        <div class="kpi-val" id="dashCompletedDays">0 日</div>
+      </div>
+    </div>
+
+    <div class="dash-grid-2">
+      <!-- 左：今日の学習ポイント＆注意すべきポイント -->
+      <div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--primary);">🎯 今日の学習内容と注意すべきポイント</h3>
+          <div id="todayFocusList" style="line-height:1.7;"></div>
+          <div class="caution-box" id="todayCautionBox"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📝 これまでの学習履歴（最新10件）</h3>
+          <table>
+            <thead><tr><th>日付・時刻</th><th>教材</th><th>問題</th><th>結果</th></tr></thead>
+            <tbody id="dashHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 右：今後の学習計画ロードマップ（12/4〜1/31） -->
+      <div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--primary);">🗓️ 今後の学習計画ロードマップ（全5期）</h3>
+          <div class="roadmap-list" id="roadmapList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">📅 日別スケジュール（タップでその日の問題へ切替）</h3>
+          <div style="font-size:13px;color:var(--muted);">青枠：選択中 ／ 緑：学習済 ／ 黄色点線：休養日（1/1）</div>
+          <div class="calendar-strip" id="calendarStrip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 学習ワークスペース画面 ==================== -->
+  <div id="studyView" style="display:none;">
+    <div class="schedule-banner" style="padding:8px 14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="ghost" id="backToDashBtn" style="min-height:40px;padding:6px 12px;font-size:14px;font-weight:700;">← ダッシュボードへ戻る</button>
+        <div>
+          <div style="font-weight:800;font-size:16px;" id="planTitle">12/05の学習メニュー</div>
+          <div style="font-size:13px;color:#334155;" id="planSub">目標正答率：<b>90〜95%</b></div>
+        </div>
+      </div>
+      <div class="timer-box" style="padding:4px 10px;font-size:18px;">
+        <span>⏱️ <span id="timerDisplay">75:00</span></span>
+        <button class="primary" id="timerToggleBtn" style="min-height:36px;padding:4px 10px;font-size:14px;">スタート</button>
+        <button class="ghost" id="timerResetBtn" style="min-height:36px;padding:4px 8px;font-size:13px;">リセット</button>
+      </div>
+    </div>
+
+    <div class="rest-overlay" id="restDayView">
+      <h2>🎍 1月1日（元日）はおやすみの日です！</h2>
+      <p>学習計画書どおり、今日はしっかり休んでエネルギーをためましょう。<br>復習したい場合は上の「学習日」から別の日のメニューを選んでください。</p>
+    </div>
+
+    <div id="studyWorkspace">
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="daily">📘 <ruby>毎日<rt>まいにち</rt></ruby>のドリル<br><small>選択日の問題（日別）</small></button>
+        <button class="mode-tab" data-mode="cram">📗 <ruby>塾用<rt>じゅくよう</rt></ruby><ruby>追加問題<rt>ついかもんだい</rt></ruby><br><small>思考力・補強ドリル</small></button>
+        <button class="mode-tab" data-mode="test">📕 <ruby>学力<rt>がくりょく</rt></ruby>テスト<br><small>本番形式まとめ</small></button>
+        <button class="mode-tab" data-mode="kokugo">📙 <ruby>国語<rt>こくご</rt></ruby>チャレンジ<br><small>2年漢字・ことば</small></button>
+        <button class="mode-tab" data-mode="revenge">🔥 まちがい<ruby>直<rt>なお</rt></ruby>し<br><small>のこり <span id="revengeCount">0</span> 問</small></button>
+      </div>
+
+      <div class="main-grid">
+        <!-- 左側：日別問題＋Apple Pencil計算ノート -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="question-header">
+            <span id="qCounter">第 1 問 / 全 10 問</span>
+            <span id="accuracyPill">通算正答率：--%（目標90%）</span>
+          </div>
+
+          <div class="question-box">
+            <div id="questionText">読み込み中...</div>
+            <button class="ghost" id="speakBtn" title="読み上げ">🔊 <ruby>読<rt>よ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げ</button>
+          </div>
+
+          <div id="numericAnswerArea">
+            <div class="answer-display-row">
+              <span style="font-weight:700;">こたえ：</span>
+              <div class="answer-slot" id="answerSlot"></div>
+              <span id="answerUnit" style="font-weight:800;font-size:22px;"></span>
+              <button class="ghost" id="clearAnswerBtn">けす</button>
+              <button class="success" id="submitAnswerBtn" style="font-size:20px;padding:10px 22px;">⭕ こたえあわせ</button>
+            </div>
+          </div>
+
+          <div id="choiceAnswerArea" style="display:none;">
+            <div class="choice-grid" id="choiceGrid"></div>
+            <button class="success" id="submitChoiceBtn" style="width:100%;font-size:20px;">⭕ このえらんだこたえで決定！</button>
+          </div>
+
+          <div class="feedback-toast" id="feedbackToast"></div>
+          <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:10px;">
+            <button class="primary" id="nextQuestionBtn" style="display:none;">つぎの<ruby>問題<rt>もんだい</rt></ruby>へ ➡</button>
+          </div>
+
+          <!-- Apple Pencil 手書き計算メモ＆数字入力パッド -->
+          <div class="pencil-workspace">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span style="font-size:14px;font-weight:700;">✏️ <ruby>計算<rt>けいさん</rt></ruby>メモ（Apple Pencil・指 両対応）</span>
+                <label style="font-size:12px;color:var(--muted);"><input type="checkbox" id="pencilOnlyChk" /> ペン専用モード</label>
+              </div>
+              <div class="canvas-wrapper" id="canvasWrapper">
+                <div class="canvas-toolbar">
+                  <button class="tool-btn active" data-color="#1e293b">黒ペン</button>
+                  <button class="tool-btn" data-color="#ef4444">赤ペン</button>
+                  <button class="tool-btn" data-color="#2563eb">青ペン</button>
+                  <button class="tool-btn" id="eraserBtn">けしゴム</button>
+                  <button class="tool-btn" id="clearMemoBtn">ぜんぶ消す</button>
+                </div>
+                <canvas id="memoCanvas"></canvas>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:4px;">🔢 ペンでタップして<ruby>数字<rt>すうじ</rt></ruby>を<ruby>入力<rt>にゅうりょく</rt></ruby></div>
+              <div class="numpad-grid" id="numpadGrid">
+                <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+                <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+                <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+                <button data-key="0">0</button><button data-key="時">時</button><button data-key="分">分</button>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                ※時計の問題は「6」「時」「3」「5」「分」の順にペン先でタップできます。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：AIせんせい -->
+        <div class="card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-weight:800;font-size:19px;color:var(--primary);">🤖 AIせんせい（ヒント・<ruby>添削<rt>てんさく</rt></ruby>）</div>
+            <span style="font-size:13px;color:var(--muted);">答えはすぐ言わず考え方を教えます</span>
+          </div>
+
+          <div class="ai-chat-log" id="aiChatLog">
+            <div class="msg ai">
+              こんにちは！きょうも<ruby>編入試験<rt>へんにゅうしけん</rt></ruby>にむけていっしょにがんばろうね。<br>
+              ひだりの計算メモにひっ算や図をかいて、「ノートをAIにみせる」をおすとアドバイスするよ！
+            </div>
+          </div>
+
+          <div class="quick-prompts">
+            <button class="ghost" id="btnHint1">💡 ヒントをちょうだい</button>
+            <button class="ghost" id="btnExplain">📖 <ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を教えて</button>
+            <button class="accent" id="btnSendCanvas">🖼️ ノートをAIにみせる</button>
+            <button class="primary" id="btnVoiceAsk">🎤 <ruby>声<rt>こえ</rt></ruby>でしつもんする</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ごほうびショップモーダル -->
+<div class="modal-backdrop" id="shopModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>🎁 ごほうびショップ（もっているスター：<span id="shopStars">0</span> pt）</h2>
+      <button class="ghost" onclick="closeModal('shopModal')">とじる</button>
+    </div>
+    <p>問題をせいかいしてためたスターで、おうちの人にごほうびをリクエストしよう！</p>
+    <div id="rewardList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;"></div>
+  </div>
+</div>
+
+<!-- 保護者管理モーダル -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>🔒 保護者用管理ダッシュボード</h2>
+      <button class="ghost" onclick="closeModal('adminModal')">とじる</button>
+    </div>
+
+    <div id="pinGate" style="padding:20px 0;text-align:center;">
+      <p>保護者用PINコード（初期設定：<b>1234</b>）を入力してください</p>
+      <div style="display:flex;justify-content:center;gap:8px;">
+        <input type="password" id="pinInput" maxlength="4" placeholder="1234" style="font-size:22px;width:140px;text-align:center;border-radius:12px;border:2px solid var(--border);" />
+        <button class="primary" id="pinSubmitBtn">ロック解除</button>
+      </div>
+    </div>
+
+    <div id="adminBody" style="display:none;">
+      <h3>1. Gemini APIキー設定（任意・無料枠連携）</h3>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--border);" />
+        <button class="primary" id="saveApiKeyBtn">キーを保存</button>
+      </div>
+
+      <h3>2. AIせんせいへの重点指導テーマ指示</h3>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <input type="text" id="focusTopicInput" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--border);" />
+        <button class="primary" id="saveFocusBtn">方針を保存</button>
+      </div>
+
+      <h3>3. ごほうび承認＆新規追加</h3>
+      <div id="pendingRequests" style="margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <input type="text" id="newRewardName" placeholder="ごほうび名" style="flex:2;padding:10px;border-radius:10px;border:2px solid var(--border);" />
+        <input type="number" id="newRewardCost" placeholder="必要pt" style="width:140px;padding:10px;border-radius:10px;border:2px solid var(--border);" />
+        <button class="success" id="addRewardBtn">追加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- 1. 学習計画書（12/4〜1/31 全59日間）＆日別出題テーマ生成 ---
+const STAGES = [
+  { start: "12/04", end: "12/13", name: "第1期：基礎定着・計算スピード強化期", focus: "九九・2桁のたし算ひき算・3つの数の計算の正確さとスピード", caution: "3つの数の計算（例：13－7－4）は、頭の中だけでやらず左のメモに最初の答えを小さく書いてから次の数をひこう！" },
+  { start: "12/14", end: "12/27", name: "第2期：単位換算・文章題導入期", focus: "長さ（m・cm・mm）とかさ（L・dL）の単位へんかん・ちがう単位の計算", caution: "「1m＝100cm」「1cm＝10mm」「1L＝10dL」の0の数をまちがえやすいよ！答えの単位（cmなのかmなのか）を必ず指さし確認しよう。" },
+  { start: "12/28", end: "01/03", name: "第3期：年末年始・総復習調整期", focus: "12月にまちがえた問題の解き直し・時計の計算（12/31は20分短縮・1/1はおやすみ）", caution: "時計の『〇分後・〇分前』は、60分で1時間くり上がることに注意しよう！" },
+  { start: "01/04", end: "01/17", name: "第4期：応用問題・思考力強化期", focus: "逆算（□のある式）・数の規則性・文章題の読解力", caution: "文章題は『きかれていること』に赤ペンで線を引き、ひっ算メモに図をかいてから式を立てよう。" },
+  { start: "01/18", end: "01/31", name: "第5期：編入試験直前・実戦演習期", focus: "本番と同じ時間制限での15問テスト・ケアレスミスゼロ（目標正答率95%）", caution: "見直し時間を5分のこすペース配分を意識しよう。単位の書き忘れとくり下がりミスに要注意！" }
+];
+
+// 12/04〜01/31 の全59日カレンダー生成
+function buildFullSchedule() {
+  const days = [];
+  const start = new Date(2026, 11, 4); // 2026-12-04
+  const end = new Date(2027, 0, 31);   // 2027-01-31
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+  let idx = 0;
+  for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    const key = `${mm}/${dd}`;
+    const dow = dt.getDay();
+    let base = 45, ai = 0, note = "基礎計算(15-20分)＋単元演習(25-30分)", defaultMode = "daily", rest = false;
+
+    if (key === "12/31") {
+      base = 20; ai = 0; note = "大みそか短縮メニュー（計算20分）";
+    } else if (key === "01/01") {
+      base = 0; ai = 0; note = "元日おやすみ（完全休養日・0分）"; rest = true;
+    } else if (dow === 0) {
+      base = 60; ai = 0; note = "【日曜学力テスト・総復習】15問テスト＋間違い直し(60分)"; defaultMode = "test";
+    } else if (dow === 1 || dow === 3 || dow === 6) {
+      base = 15; ai = 60; note = "基礎ドリル(15分)＋AI思考・塾用追加問題(60分)"; defaultMode = idx % 2 === 1 ? "cram" : "daily";
+    }
+    days.push({ idx, d: key, dow: weekdays[dow], base, ai, note, defaultMode, rest });
+    idx++;
+  }
+  return days;
+}
+const SCHEDULE_DATES = buildFullSchedule();
+
+// --- 2. 日別シード値を使った問題動的生成エンジン（毎日問題が変わる！） ---
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function() {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function generateQuestionsForDay(dayIdx, mode) {
+  const dayObj = SCHEDULE_DATES[dayIdx] || SCHEDULE_DATES[0];
+  const dStr = dayObj.d;
+  const seedBase = (dayIdx + 1) * 137 + (mode === "cram" ? 5000 : mode === "test" ? 9000 : 1000);
+  const rand = seededRandom(seedBase);
+  const rInt = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
+
+  if (mode === "kokugo") {
+    const pool = [
+      { q: `${dStr} 国語①：2年<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み「<b><ruby>図書館<rt>？</rt></ruby></b>」`, a: "としょかん", choices: ["としょかん", "ずしょかん", "としょやかた", "ずしょうかん"], type: "choice", hint: "本をかりるところだよ。「としょかん」と読むね。" },
+      { q: `${dStr} 国語②：反対のことば「<b><ruby>太<rt>ふと</rt></ruby>い</b>」の反対は？`, a: "ほそい", choices: ["ほそい", "みじかい", "ひくい", "せまい"], type: "choice", hint: "えんぴつや木のえだでくらべてみよう。" },
+      { q: `${dStr} 国語③：<ruby>漢字<rt>かんじ</rt></ruby>「友だちと <b>あう</b>」の正しい漢字は？`, a: "会う", choices: ["会う", "合う", "絵う", "合いう"], type: "choice", hint: "人と人がむかいあうときは「会う」を使うよ。" },
+      { q: `${dStr} 国語④：<ruby>漢字<rt>かんじ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み「<b><ruby>午前<rt>？</rt></ruby></b>」`, a: "ごぜん", choices: ["ごぜん", "ごご", "うしぜん", "ごまえ"], type: "choice", hint: "おひる12時よりまえの時間を「ごぜん」というよ。" },
+      { q: `${dStr} 国語⑤：反対のことば「<b><ruby>売<rt>う</rt></ruby>る</b>」の反対は？`, a: "かう", choices: ["かう", "とる", "あげる", "つくる"], type: "choice", hint: "お店でお金をはらって手に入れることだよ。" },
+      { q: `${dStr} 国語⑥：ようすを表すことばはどれ？`, a: "きらきら", choices: ["きらきら", "つくえ", "はしる", "あかい"], type: "choice", hint: "ほしが「きらきら」ひかる、のようにようすを表すことばだよ。" }
+    ];
+    // 日付ごとに順番をローテーション
+    const rot = dayIdx % pool.length;
+    return [...pool.slice(rot), ...pool.slice(0, rot)];
+  }
+
+  const questions = [];
+  const count = mode === "test" ? 15 : mode === "cram" ? 8 : 10;
+
+  for (let i = 1; i <= count; i++) {
+    const kind = (i + dayIdx) % 6;
+    if (kind === 0) {
+      // 九九（毎日の学習問題集・学力テスト準拠）
+      const a = rInt(2, 9), b = rInt(2, 9);
+      questions.push({
+        q: `${dStr} (${i})：九九の<ruby>計算<rt>けいさん</rt></ruby><br>${a} × ${b} ＝ □`,
+        a: String(a * b), unit: "", type: "num",
+        hint: `${a}のだんを思い出そう！${a}×${b - 1}＝${a * (b - 1)} に ${a} をたしてもわかるよ。`
+      });
+    } else if (kind === 1) {
+      // 3つの数のひき算・たし算（PDF 12/4, 12/5, 1/24 準拠）
+      const startNum = rInt(13, 22);
+      const sub1 = rInt(4, 8);
+      const sub2 = rInt(2, 5);
+      questions.push({
+        q: `${dStr} (${i})：3つの<ruby>数<rt>かず</rt></ruby>の<ruby>計算<rt>けいさん</rt></ruby><br>${startNum} － ${sub1} － ${sub2} ＝ □`,
+        a: String(startNum - sub1 - sub2), unit: "", type: "num",
+        hint: `まず ${startNum} － ${sub1} ＝ ${startNum - sub1}。ひっ算メモに ${startNum - sub1} と書いてから ${sub2} をひこう！`
+      });
+    } else if (kind === 2) {
+      // 2桁のくり上がり・くり下がり（PDF 12/8, 12/25 準拠）
+      const isAdd = (i % 2 === 0);
+      if (isAdd) {
+        const a = rInt(34, 88), b = rInt(16, 79);
+        questions.push({
+          q: `${dStr} (${i})：2けたのたし<ruby>算<rt>ざん</rt></ruby><br>${a} ＋ ${b} ＝ □`,
+          a: String(a + b), unit: "", type: "num",
+          hint: `ひっ算メモにたてに書いて計算しよう！一の位は ${(a % 10)}＋${(b % 10)} だよ。`
+        });
+      } else {
+        const a = rInt(51, 94), b = rInt(15, 48);
+        questions.push({
+          q: `${dStr} (${i})：2けたのひき<ruby>算<rt>ざん</rt></ruby><br>${a} － ${b} ＝ □`,
+          a: String(a - b), unit: "", type: "num",
+          hint: `ひっ算メモにたてに書こう！一の位がひけないときは十の位から10かりてこよう。`
+        });
+      }
+    } else if (kind === 3) {
+      // 単位換算（PDF 12/18, 12/19, 1/5, 1/17 準拠）
+      const subType = (dayIdx + i) % 3;
+      if (subType === 0) {
+        const m1 = rInt(2, 9), m2 = rInt(1, 8);
+        questions.push({
+          q: `${dStr} (${i})：<ruby>単位<rt>たんい</rt></ruby>の<ruby>計算<rt>けいさん</rt></ruby><br>${m1} m ＋ ${m2} m ＝ □ cm`,
+          a: String((m1 + m2) * 100), unit: "cm", type: "num",
+          hint: `まず ${m1}m＋${m2}m＝${m1 + m2}m。1m＝100cmだから、後ろに0を2つつけるよ！`
+        });
+      } else if (subType === 1) {
+        const l = rInt(3, 9);
+        questions.push({
+          q: `${dStr} (${i})：<ruby>かさ<rt>かさ</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby><br>${l} L ＝ □ dL`,
+          a: String(l * 10), unit: "dL", type: "num",
+          hint: `1L ＝ 10dL だよ。${l}Lなら何dLになるかな？`
+        });
+      } else {
+        const cm = rInt(2, 9);
+        questions.push({
+          q: `${dStr} (${i})：<ruby>長<rt>なが</rt></ruby>さの<ruby>単位<rt>たんい</rt></ruby><br>${cm} cm ＝ □ mm`,
+          a: String(cm * 10), unit: "mm", type: "num",
+          hint: `1cm ＝ 10mm だよ。じょうぎの小さなめもりを思い出そう！`
+        });
+      }
+    } else if (kind === 4) {
+      // 時計の経過時間（PDF 12/11, 12/13, 1/10 準拠）
+      const h = rInt(3, 9);
+      const m = rInt(1, 4) * 10 + 5; // 15, 25, 35, 45
+      const addM = 10;
+      questions.push({
+        q: `${dStr} (${i})：<ruby>時計<rt>とけい</rt></ruby>の<ruby>計算<rt>けいさん</rt></ruby><br>${h}<ruby>時<rt>じ</rt></ruby>${m}<ruby>分<rt>ふん</rt></ruby> の ${addM}<ruby>分後<rt>ふんご</rt></ruby>は？`,
+        a: `${h}時${m + addM}分`, unit: "", type: "num",
+        hint: `${m}分に${addM}分をたすから ${m + addM}分だね。右のボタンで「${h}」「時」「${Math.floor((m + addM) / 10)}」「${(m + addM) % 10}」「分」とおそう！`
+      });
+    } else {
+      // 編入試験向け応用思考力（逆算・数の規則性・文章題）
+      if (mode === "cram" || mode === "test" || dayIdx >= 14) {
+        const step = rInt(3, 6);
+        const startN = rInt(4, 12);
+        questions.push({
+          q: `${dStr} (${i})：<ruby>思考力<rt>しこうりょく</rt></ruby>（<ruby>数<rt>かず</rt></ruby>のきまり）<br>${startN} ， ${startN + step} ， ${startN + step * 2} ， □`,
+          a: String(startN + step * 3), unit: "", type: "num",
+          hint: `数がいくつずつふえているか調べよう！${startN}から${startN + step}は「＋${step}」ふえているね。`
+        });
+      } else {
+        const x = rInt(3, 9), ans = rInt(4, 9);
+        questions.push({
+          q: `${dStr} (${i})：<ruby>逆算<rt>ぎゃくさん</rt></ruby>チャレンジ<br>□ × ${x} ＝ ${x * ans}`,
+          a: String(ans), unit: "", type: "num",
+          hint: `${x}のだんで、答えが ${x * ans} になるのは「なに × ${x}」かな？`
+        });
+      }
+    }
+  }
+  return questions;
+}
+
+// --- 3. 状態管理（LocalStorage永続化） ---
+const state = {
+  selectedDayIdx: 1, // デフォルト12/05
+  stars: Number(localStorage.getItem("study_stars") || 15),
+  mode: "daily",
+  qIndex: 0,
+  currentQuestions: [],
+  currentAnswer: "",
+  selectedChoice: "",
+  revengeList: JSON.parse(localStorage.getItem("study_revenge") || "[]"),
+  history: JSON.parse(localStorage.getItem("study_history") || "[]"),
+  completedDays: JSON.parse(localStorage.getItem("study_completed_days") || "[]"),
+  rewards: JSON.parse(localStorage.getItem("study_rewards") || JSON.stringify([
+    { id: 1, name: "おすきなおやつ 1こ", cost: 15, status: "available" },
+    { id: 2, name: "ゲーム・YouTube 30分", cost: 30, status: "available" },
+    { id: 3, name: "週末の公園リクエスト券", cost: 50, status: "available" }
+  ])),
+  apiKey: localStorage.getItem("gemini_api_key") || "",
+  focusTopic: localStorage.getItem("study_focus") || "単位の換算（m/cm/mm・L/dL）と3つの数のひき算・文章題を重点的に励ましながら指導してください。",
+  timerSec: 75 * 60,
+  timerRunning: false
+};
+
+function saveState() {
+  localStorage.setItem("study_stars", state.stars);
+  localStorage.setItem("study_revenge", JSON.stringify(state.revengeList));
+  localStorage.setItem("study_history", JSON.stringify(state.history));
+  localStorage.setItem("study_completed_days", JSON.stringify(state.completedDays));
+  localStorage.setItem("study_rewards", JSON.stringify(state.rewards));
+  document.getElementById("starCount").textContent = state.stars;
+  document.getElementById("revengeCount").textContent = state.revengeList.length;
+}
+
+// --- 4. 画面切替（ダッシュボード ⇔ 学習画面） ---
+function switchTopView(view) {
+  const isDash = view === "dash";
+  document.querySelector("header").style.display = isDash ? "flex" : "none";
+  document.getElementById("topNavBar").style.display = isDash ? "grid" : "none";
+  document.getElementById("dashboardView").style.display = isDash ? "block" : "none";
+  document.getElementById("studyView").style.display = isDash ? "none" : "block";
+  document.getElementById("navDashBtn").classList.toggle("active", isDash);
+  document.getElementById("navStudyBtn").classList.toggle("active", !isDash);
+  window.scrollTo(0, 0);
+  if (isDash) {
+    renderDashboard();
+  } else {
+    setTimeout(resizeMemoCanvas, 30);
+  }
+}
+document.getElementById("navDashBtn").onclick = () => switchTopView("dash");
+document.getElementById("navStudyBtn").onclick = () => switchTopView("study");
+document.getElementById("startTodayStudyBtn").onclick = () => switchTopView("study");
+document.getElementById("backToDashBtn").onclick = () => switchTopView("dash");
+
+// --- 5. ダッシュボード描画 ---
+function renderDashboard() {
+  const item = SCHEDULE_DATES[state.selectedDayIdx];
+  const st = STAGES.find(s => item.d >= s.start && item.d <= s.end) || STAGES[0];
+
+  document.getElementById("dashStageLabel").textContent = `${st.name}（${st.start}〜${st.end}）`;
+  document.getElementById("dashTodayTitle").textContent = item.rest
+    ? `${item.d}（${item.dow}）：元日おやすみ日（0分）`
+    : `${item.d}（${item.dow}）の学習ミッション：基礎 ${item.base}分 ＋ AI応用 ${item.ai}分`;
+  document.getElementById("daysLeftText").textContent = Math.max(0, 58 - state.selectedDayIdx);
+
+  // KPI
+  const total = state.history.length;
+  const ok = state.history.filter(h => h.ok).length;
+  document.getElementById("dashTotalSolved").textContent = `${total} 問`;
+  document.getElementById("dashAccuracy").textContent = total ? `${Math.round((ok / total) * 100)}%` : "--%";
+  document.getElementById("dashRevengeCount").textContent = `${state.revengeList.length} 問`;
+  document.getElementById("dashCompletedDays").textContent = `${state.completedDays.length} 日`;
+
+  // 今日のポイント＆注意点
+  document.getElementById("todayFocusList").innerHTML = `
+    <ul style="margin:0;padding-left:20px;">
+      <li><b>今日のメニュー：</b>${item.note}</li>
+      <li><b>重点単元：</b>${st.focus}</li>
+      <li><b>保護者からの指導方針：</b>${state.focusTopic}</li>
+    </ul>
+  `;
+  document.getElementById("todayCautionBox").innerHTML = `
+    <b>⚠️ 今日の注意すべきポイント：</b><br>${st.caution}
+  `;
+
+  // これまでの学習履歴
+  const tbody = document.getElementById("dashHistoryBody");
+  tbody.innerHTML = "";
+  if (!state.history.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">まだ学習記録がありません。「今日の問題をとく」からスタートしよう！</td></tr>`;
+  } else {
+    state.history.slice(0, 10).forEach(h => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${h.date || ""} ${h.time}</td><td>${h.mode}</td><td>${h.q}</td><td>${h.ok ? "⭕ 正解" : "❌ 要復習"}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 今後の計画ロードマップ（全5期）
+  const rmList = document.getElementById("roadmapList");
+  rmList.innerHTML = "";
+  STAGES.forEach(s => {
+    const isCur = item.d >= s.start && item.d <= s.end;
+    const div = document.createElement("div");
+    div.className = `roadmap-item ${isCur ? "current" : ""}`;
+    div.innerHTML = `
+      <div>
+        <div>${isCur ? "👉 " : ""}${s.name}</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:400;">期間：${s.start} 〜 ${s.end} ／ ${s.focus}</div>
+      </div>
+      <span style="font-size:13px;white-space:nowrap;">${isCur ? "現在地" : s.end < item.d ? "完了" : "予定"}</span>
+    `;
+    rmList.appendChild(div);
+  });
+
+  // 日別カレンダーストリップ（選択日の前後14日分＋全体ジャンプ）
+  const strip = document.getElementById("calendarStrip");
+  strip.innerHTML = "";
+  const startIdx = Math.max(0, state.selectedDayIdx - 3);
+  const endIdx = Math.min(SCHEDULE_DATES.length - 1, startIdx + 13);
+  for (let i = startIdx; i <= endIdx; i++) {
+    const dItem = SCHEDULE_DATES[i];
+    const cell = document.createElement("div");
+    const isDone = state.completedDays.includes(dItem.d);
+    cell.className = `cal-day ${i === state.selectedDayIdx ? "selected" : ""} ${isDone ? "done" : ""} ${dItem.rest ? "rest" : ""}`;
+    cell.innerHTML = `<div><b>${dItem.d}</b>(${dItem.dow})</div><div style="font-size:11px;margin-top:2px;">${dItem.rest ? "休養" : `${dItem.base + dItem.ai}分`}</div>`;
+    cell.onclick = () => {
+      dateSelect.value = i;
+      applySchedule(i);
+    };
+    strip.appendChild(cell);
+  }
+}
+
+// --- 6. 日付セレクタ＆スケジュール適用 ---
+const dateSelect = document.getElementById("dateSelect");
+SCHEDULE_DATES.forEach((item, idx) => {
+  const opt = document.createElement("option");
+  opt.value = idx;
+  opt.textContent = `${item.d}(${item.dow}) ${item.rest ? "休養日" : `計${item.base + item.ai}分`}`;
+  dateSelect.appendChild(opt);
+});
+dateSelect.value = state.selectedDayIdx;
+
+function applySchedule(idx) {
+  state.selectedDayIdx = idx;
+  const item = SCHEDULE_DATES[idx];
+  const st = STAGES.find(s => item.d >= s.start && item.d <= s.end) || STAGES[0];
+  document.getElementById("stageBadge").textContent = st.name;
+
+  if (item.rest) {
+    document.getElementById("restDayView").style.display = "block";
+    document.getElementById("studyWorkspace").style.display = "none";
+    document.getElementById("planTitle").textContent = `${item.d}（${item.dow}）：元日おやすみ日（0分）`;
+    renderDashboard();
+    return;
+  }
+  document.getElementById("restDayView").style.display = "none";
+  document.getElementById("studyWorkspace").style.display = "block";
+  document.getElementById("planTitle").textContent = `${item.d}（${item.dow}）の学習計画：基礎 ${item.base}分 ＋ AI応用 ${item.ai}分`;
+  document.getElementById("planSub").innerHTML = `目標正答率：<b>90〜95%</b> ／ ${item.note}`;
+
+  state.timerRunning = false;
+  document.getElementById("timerToggleBtn").textContent = "スタート";
+  state.timerSec = (item.base + item.ai) * 60;
+  updateTimerDisplay();
+
+  // 日付変更時にその日の問題を新しく生成！
+  switchMode(item.defaultMode || "daily");
+  renderDashboard();
+}
+dateSelect.addEventListener("change", e => applySchedule(Number(e.target.value)));
+
+// --- 7. タイマー制御 ---
+function updateTimerDisplay() {
+  const m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+  const s = String(state.timerSec % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+setInterval(() => {
+  if (state.timerRunning && state.timerSec > 0) {
+    state.timerSec--;
+    updateTimerDisplay();
+  }
+}, 1000);
+document.getElementById("timerToggleBtn").onclick = () => {
+  state.timerRunning = !state.timerRunning;
+  document.getElementById("timerToggleBtn").textContent = state.timerRunning ? "いちじていし" : "スタート";
+};
+document.getElementById("timerResetBtn").onclick = () => applySchedule(state.selectedDayIdx);
+
+// --- 8. 問題表示・解答判定 ---
+function getActiveList() {
+  if (state.mode === "revenge") {
+    return state.revengeList.length ? state.revengeList : [{ q: "🎉 まちがい直しはすべてクリアしました！すごい！", a: "0", type: "num", hint: "ほかのタブから新しい問題にちょうせんしよう！" }];
+  }
+  return state.currentQuestions;
+}
+
+function renderQuestion() {
+  const list = getActiveList();
+  if (state.qIndex >= list.length) state.qIndex = 0;
+  const item = list[state.qIndex];
+
+  document.getElementById("qCounter").textContent = `第 ${state.qIndex + 1} 問 / 全 ${list.length} 問`;
+  document.getElementById("questionText").innerHTML = item.q;
+  document.getElementById("feedbackToast").className = "feedback-toast";
+  document.getElementById("nextQuestionBtn").style.display = "none";
+  state.currentAnswer = "";
+  state.selectedChoice = "";
+  document.getElementById("answerSlot").textContent = "";
+
+  if (item.type === "choice") {
+    document.getElementById("numericAnswerArea").style.display = "none";
+    document.getElementById("choiceAnswerArea").style.display = "block";
+    const grid = document.getElementById("choiceGrid");
+    grid.innerHTML = "";
+    item.choices.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = c;
+      btn.onclick = () => {
+        document.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        state.selectedChoice = c;
+      };
+      grid.appendChild(btn);
+    });
+  } else {
+    document.getElementById("numericAnswerArea").style.display = "block";
+    document.getElementById("choiceAnswerArea").style.display = "none";
+    document.getElementById("answerUnit").textContent = item.unit || "";
+  }
+  updateAccuracyPill();
+}
+
+function updateAccuracyPill() {
+  if (!state.history.length) return;
+  const okCount = state.history.filter(h => h.ok).length;
+  const rate = Math.round((okCount / state.history.length) * 100);
+  document.getElementById("accuracyPill").textContent = `通算正答率：${rate}%（目標90%）`;
+}
+
+function checkAnswer(userAns) {
+  const list = getActiveList();
+  const item = list[state.qIndex];
+  if (!userAns) return;
+
+  const dayStr = SCHEDULE_DATES[state.selectedDayIdx].d;
+  const isOk = userAns.trim() === item.a.trim();
+  const toast = document.getElementById("feedbackToast");
+
+  state.history.unshift({
+    date: dayStr,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    mode: state.mode,
+    q: item.q.replace(/<[^>]+>/g, ""),
+    ans: userAns,
+    ok: isOk
+  });
+
+  if (!state.completedDays.includes(dayStr)) {
+    state.completedDays.push(dayStr);
+  }
+
+  if (isOk) {
+    state.stars += 3;
+    toast.className = "feedback-toast ok";
+    toast.innerHTML = `⭕ だいせいかい！すごいね！（スター ＋3 pt かくとく！）`;
+    if (state.mode === "revenge") {
+      state.revengeList.splice(state.qIndex, 1);
+    }
+  } else {
+    toast.className = "feedback-toast ng";
+    toast.innerHTML = `❌ おしい！ただしいこたえは「<b>${item.a}</b>」だよ。もういちど計算メモでたしかめてみよう！`;
+    if (!state.revengeList.some(r => r.q === item.q)) {
+      state.revengeList.push(item);
+    }
+  }
+  saveState();
+  document.getElementById("nextQuestionBtn").style.display = "inline-block";
+}
+
+document.getElementById("submitAnswerBtn").onclick = () => checkAnswer(state.currentAnswer);
+document.getElementById("submitChoiceBtn").onclick = () => checkAnswer(state.selectedChoice);
+document.getElementById("nextQuestionBtn").onclick = () => {
+  state.qIndex++;
+  clearMemoCanvas();
+  renderQuestion();
+};
+
+document.querySelectorAll("#numpadGrid button").forEach(btn => {
+  btn.onclick = () => {
+    state.currentAnswer += btn.dataset.key;
+    document.getElementById("answerSlot").textContent = state.currentAnswer;
+  };
+});
+document.getElementById("clearAnswerBtn").onclick = () => {
+  state.currentAnswer = "";
+  document.getElementById("answerSlot").textContent = "";
+};
+
+function switchMode(mode) {
+  state.mode = mode;
+  state.qIndex = 0;
+  if (mode !== "revenge") {
+    state.currentQuestions = generateQuestionsForDay(state.selectedDayIdx, mode);
+  }
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  renderQuestion();
+}
+document.querySelectorAll(".mode-tab").forEach(tab => {
+  tab.onclick = () => switchMode(tab.dataset.mode);
+});
+
+document.getElementById("speakBtn").onclick = () => {
+  const text = document.getElementById("questionText").innerText;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP";
+  u.rate = 0.92;
+  speechSynthesis.speak(u);
+};
+
+// --- 9. iPad Safari + Apple Pencil 描画バグ完全修正版 ---
+const canvas = document.getElementById("memoCanvas");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+let penColor = "#1e293b";
+let isEraser = false;
+let lastX = 0, lastY = 0;
+
+function resizeMemoCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const dpr = window.devicePixelRatio || 1;
+  // 既存の描画内容を退避
+  const temp = document.createElement("canvas");
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+  temp.getContext("2d").drawImage(canvas, 0, 0);
+
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (temp.width > 0 && temp.height > 0) {
+    ctx.drawImage(temp, 0, 0, rect.width, rect.height);
+  }
+}
+window.addEventListener("resize", resizeMemoCanvas);
+
+function getPos(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function startDraw(x, y, pointerType) {
+  if (document.getElementById("pencilOnlyChk").checked && pointerType === "touch") return;
+  drawing = true;
+  lastX = x;
+  lastY = y;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+}
+
+function moveDraw(x, y, pressure) {
+  if (!drawing) return;
+  ctx.globalCompositeOperation = isEraser ? "destination-out" : "source-over";
+  ctx.strokeStyle = isEraser ? "rgba(0,0,0,1)" : penColor;
+  const p = pressure && pressure > 0 ? pressure : 0.5;
+  ctx.lineWidth = isEraser ? 24 : Math.max(2.5, p * 5);
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  lastX = x;
+  lastY = y;
+}
+
+function endDraw() {
+  drawing = false;
+  ctx.globalCompositeOperation = "source-over";
+}
+
+// PointerEvents（Apple Pencil & マウス）
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (canvas.setPointerCapture) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+  const pos = getPos(e.clientX, e.clientY);
+  startDraw(pos.x, pos.y, e.pointerType);
+}, { passive: false });
+
+canvas.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  e.preventDefault();
+  const pos = getPos(e.clientX, e.clientY);
+  moveDraw(pos.x, pos.y, e.pressure);
+}, { passive: false });
+
+canvas.addEventListener("pointerup", endDraw);
+canvas.addEventListener("pointercancel", endDraw);
+
+// TouchEvents フォールバック（古いiPadOS Safariでも確実に書けるように）
+canvas.addEventListener("touchstart", e => {
+  e.preventDefault();
+  if (e.touches.length > 0) {
+    const t = e.touches[0];
+    const pType = t.touchType === "stylus" ? "pen" : "touch";
+    const pos = getPos(t.clientX, t.clientY);
+    startDraw(pos.x, pos.y, pType);
+  }
+}, { passive: false });
+
+canvas.addEventListener("touchmove", e => {
+  if (!drawing) return;
+  e.preventDefault();
+  if (e.touches.length > 0) {
+    const t = e.touches[0];
+    const pos = getPos(t.clientX, t.clientY);
+    moveDraw(pos.x, pos.y, t.force || 0.5);
+  }
+}, { passive: false });
+
+canvas.addEventListener("touchend", endDraw);
+
+function clearMemoCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
+}
+document.getElementById("clearMemoBtn").onclick = clearMemoCanvas;
+document.querySelectorAll(".tool-btn[data-color]").forEach(b => {
+  b.onclick = () => {
+    isEraser = false;
+    penColor = b.dataset.color;
+    document.querySelectorAll(".tool-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+  };
+});
+document.getElementById("eraserBtn").onclick = function() {
+  isEraser = true;
+  document.querySelectorAll(".tool-btn").forEach(x => x.classList.remove("active"));
+  this.classList.add("active");
+};
+
+// --- 10. AIせんせい対話＆ノート画像送信 ---
+function appendChat(role, html) {
+  const log = document.getElementById("aiChatLog");
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+  div.innerHTML = html;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function askAiTeacher(promptType, customText = "", includeCanvas = false) {
+  const item = getActiveList()[state.qIndex];
+  const qPlain = item.q.replace(/<[^>]+>/g, "");
+
+  if (promptType === "hint") {
+    appendChat("user", "💡 ヒントをちょうだい！");
+    appendChat("ai", `いいよ！いっしょに考えよう。<br><b>ヒント：</b>${item.hint}`);
+    return;
+  }
+  if (promptType === "explain") {
+    appendChat("user", "📖 考え方を教えて！");
+    appendChat("ai", `この問題のポイントは、まず<b>なにをきかれているか</b>をたしかめることだよ。<br>${item.hint}<br>ひだりの計算メモに式をかいてみよう！`);
+    return;
+  }
+
+  if (!state.apiKey) {
+    if (includeCanvas) {
+      appendChat("user", "🖼️ 計算メモのノートを送りました！");
+      appendChat("ai", `ていねいに計算メモをかいてくれてありがとう！<br>${item.hint}<br>※保護者管理画面でGemini APIキーを登録すると、手書き文字の自動読み取り添削もできるようになります。`);
+    } else if (customText) {
+      appendChat("user", `🎤 「${customText}」`);
+      appendChat("ai", `しつもんありがとう！この問題では、${item.hint}`);
+    }
+    return;
+  }
+
+  try {
+    const parts = [{
+      text: `あなたは日本の小学2年生（編入試験対策中）に教えるやさしいAI先生です。保護者方針：「${state.focusTopic}」。現在の問題：「${qPlain}」（正解：${item.a}）。答えそのものは絶対に言わず、ひらがな多めで短く励ましながら次の1ステップのヒントを出してください。生徒の質問：${customText || "ノートに書いた途中の考えを見てください"}`
+    }];
+    if (includeCanvas) {
+      const base64 = canvas.toDataURL("image/png").split(",")[1];
+      parts.push({ inline_data: { mime_type: "image/png", data: base64 } });
+    }
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts }] })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || item.hint;
+    appendChat("ai", reply.replace(/\n/g, "<br>"));
+  } catch (e) {
+    appendChat("ai", `うまく通信できなかったみたい。でも大丈夫！${item.hint}`);
+  }
+}
+
+document.getElementById("btnHint1").onclick = () => askAiTeacher("hint");
+document.getElementById("btnExplain").onclick = () => askAiTeacher("explain");
+document.getElementById("btnSendCanvas").onclick = () => {
+  appendChat("user", "🖼️ ノートをAIせんせいにみせる");
+  askAiTeacher("canvas", "", true);
+};
+document.getElementById("btnVoiceAsk").onclick = () => {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    appendChat("ai", "このブラウザでは音声認識が使えないみたい。上の「ヒントをちょうだい」ボタンをおしてね！");
+    return;
+  }
+  const rec = new SpeechRec();
+  rec.lang = "ja-JP";
+  appendChat("ai", "🎤 きいているよ！そのまま声でしつもんしてね…");
+  rec.onresult = e => {
+    const text = e.results[0][0].transcript;
+    appendChat("user", `🎤 ${text}`);
+    askAiTeacher("voice", text, false);
+  };
+  rec.start();
+};
+
+// --- 11. ごほうび＆保護者管理モーダル ---
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+document.getElementById("openShopBtn").onclick = () => {
+  document.getElementById("shopStars").textContent = state.stars;
+  const list = document.getElementById("rewardList");
+  list.innerHTML = "";
+  state.rewards.forEach(r => {
+    const card = document.createElement("div");
+    card.className = "kpi-box";
+    card.innerHTML = `
+      <div style="font-weight:800;font-size:18px;margin-bottom:6px;">${r.name}</div>
+      <div style="color:var(--accent);font-weight:800;margin-bottom:10px;">⭐ ${r.cost} pt</div>
+      <button class="${state.stars >= r.cost ? "accent" : "ghost"}" ${state.stars < r.cost ? "disabled" : ""}>
+        ${r.status === "pending" ? "しんせい中！" : "こうかんする"}
+      </button>
+    `;
+    card.querySelector("button").onclick = () => {
+      if (state.stars >= r.cost && r.status !== "pending") {
+        state.stars -= r.cost;
+        r.status = "pending";
+        saveState();
+        document.getElementById("openShopBtn").click();
+        alert("おうちの人にリクエストを送ったよ！");
+      }
+    };
+    list.appendChild(card);
+  });
+  document.getElementById("shopModal").classList.add("open");
+};
+
+document.getElementById("openAdminBtn").onclick = () => {
+  document.getElementById("pinGate").style.display = "block";
+  document.getElementById("adminBody").style.display = "none";
+  document.getElementById("pinInput").value = "";
+  document.getElementById("adminModal").classList.add("open");
+};
+
+document.getElementById("pinSubmitBtn").onclick = () => {
+  if (document.getElementById("pinInput").value === "1234") {
+    document.getElementById("pinGate").style.display = "none";
+    document.getElementById("adminBody").style.display = "block";
+    document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("focusTopicInput").value = state.focusTopic;
+    renderPendingRequests();
+  } else {
+    alert("PINコードがちがいます（初期値：1234）");
+  }
+};
+
+function renderPendingRequests() {
+  const pendDiv = document.getElementById("pendingRequests");
+  pendDiv.innerHTML = "";
+  state.rewards.filter(r => r.status === "pending").forEach(r => {
+    const row = document.createElement("div");
+    row.style.cssText = "padding:8px;background:#fef3c7;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;";
+    row.innerHTML = `<span>🎁 交換申請中：<b>${r.name}</b>（${r.cost}pt）</span><button class="success" style="min-height:36px;padding:4px 12px;">承認する</button>`;
+    row.querySelector("button").onclick = () => {
+      r.status = "available";
+      saveState();
+      renderPendingRequests();
+    };
+    pendDiv.appendChild(row);
+  });
+}
+
+document.getElementById("saveApiKeyBtn").onclick = () => {
+  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+  localStorage.setItem("gemini_api_key", state.apiKey);
+  alert("Gemini APIキーを保存しました。");
+};
+document.getElementById("saveFocusBtn").onclick = () => {
+  state.focusTopic = document.getElementById("focusTopicInput").value.trim();
+  localStorage.setItem("study_focus", state.focusTopic);
+  alert("指導方針を保存しました。");
+  renderDashboard();
+};
+document.getElementById("addRewardBtn").onclick = () => {
+  const name = document.getElementById("newRewardName").value.trim();
+  const cost = Number(document.getElementById("newRewardCost").value);
+  if (name && cost > 0) {
+    state.rewards.push({ id: Date.now(), name, cost, status: "available" });
+    saveState();
+    document.getElementById("newRewardName").value = "";
+    document.getElementById("newRewardCost").value = "";
+  }
+};
+
+// 初期起動
+saveState();
+applySchedule(state.selectedDayIdx);
+switchTopView("dash");
+</script>
+</body>
+</html>
